@@ -68,6 +68,8 @@ def build_parser() -> argparse.ArgumentParser:
     scan_cmd.add_argument("--fail-on", choices=("error", "warning", "note", "none"), default="error")
     scan_cmd.add_argument("--only", action="append", default=[], help="limit to these rule ids")
     scan_cmd.add_argument("--example", metavar="FILE", help="compare against this example file")
+    scan_cmd.add_argument("-o", "--output", metavar="FILE", help="write the report to a file instead of stdout")
+    scan_cmd.add_argument("--quiet", action="store_true", help="write nothing, exit code only")
     scan_cmd.add_argument("--baseline", metavar="FILE", help="ignore findings recorded in this file")
     scan_cmd.add_argument("--write-baseline", metavar="FILE",
                           help="record everything found now, then report nothing as new")
@@ -129,28 +131,33 @@ def run_scan(args) -> int:
     total = [finding for _, finding in pairs]
 
     if args.format == "text":
-        print(f"envlint {__about__.__version__} · {len(files)} files · {len(total)} findings")
+        body = f"envlint {__about__.__version__} · {len(files)} files · {len(total)} findings\n"
         for label in per_file:
-            block = report.text(label, per_file[label])
-            if block:
-                print(block, end="")
+            body += report.text(label, per_file[label])
         line = report.summary_line(total)
         if suppressed:
             line += f" · {suppressed} suppressed by baseline"
-        print(line)
+        body += line + "\n"
     elif args.format == "json":
         docs = [report.json_document(label, per_file[label]) for label in per_file]
         for doc in docs:
             doc["suppressed"] = suppressed
         if len(docs) == 1:
-            print(report.dumps(docs[0]), end="")
+            body = report.dumps(docs[0])
         else:
-            print(report.dumps({"tool": "envlint", "files": docs, "suppressed": suppressed}), end="")
+            body = report.dumps({"tool": "envlint", "files": docs, "suppressed": suppressed})
     else:
         rules = all_rules()
         runs = [report.sarif(label, per_file[label], rules) for label in per_file]
         merged = runs[0] if len(runs) == 1 else _merge(runs)
-        print(report.dumps(merged), end="")
+        body = report.dumps(merged)
+
+    if args.output:
+        Path(args.output).write_text(body, encoding="utf-8")
+        if not args.quiet:
+            print(f"wrote {args.output}")
+    elif not args.quiet:
+        sys.stdout.write(body)
 
     if args.fail_on == "none" or not total:
         return 0

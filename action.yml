@@ -1,0 +1,81 @@
+name: envlint
+description: Audit .env files for the mistakes that only show up in production
+author: xuange-hu
+
+branding:
+  icon: key
+  color: red
+
+inputs:
+  path:
+    description: File or directory to audit
+    required: false
+    default: .
+  fail-on:
+    description: Level that fails the job (note, warning, error, none)
+    required: false
+    default: error
+  format:
+    description: Report format (text, json, sarif)
+    required: false
+    default: sarif
+  output:
+    description: Where to write the report; empty means stdout only
+    required: false
+    default: envlint.sarif
+  example:
+    description: Example file to compare against; blank auto-detects .env.example
+    required: false
+    default: ""
+  upload-sarif:
+    description: Upload the SARIF report to code scanning (needs security-events write)
+    required: false
+    default: "false"
+
+outputs:
+  exit-code:
+    description: exit code (0 clean at or above fail-on, 1 findings, 2 usage error)
+    value: ${{ steps.scan.outputs.code }}
+  report:
+    description: Path to the written report, empty when output was not set
+    value: ${{ inputs.output }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    # Installed from this action's own checkout: the version that runs is the ref
+    # in `uses:`, and no package index sits between you and the code.
+    - name: Install envlint
+      shell: bash
+      run: |
+        pip install --quiet "$GITHUB_ACTION_PATH"
+        envlint --version
+
+    - name: Scan
+      id: scan
+      shell: bash
+      run: |
+        set +e
+        args=(scan "${{ inputs.path }}" --format "${{ inputs.format }}" --fail-on "${{ inputs.fail-on }}")
+        if [ -n "${{ inputs.output }}" ]; then
+          args+=(-o "${{ inputs.output }}")
+        fi
+        if [ -n "${{ inputs.example }}" ]; then
+          args+=(--example "${{ inputs.example }}")
+        fi
+        envlint "${args[@]}"
+        code=$?
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        exit $code
+
+    - name: Upload SARIF
+      if: ${{ inputs.format == 'sarif' && inputs.output != '' && inputs.upload-sarif == 'true' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.output }}
+      continue-on-error: true

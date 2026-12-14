@@ -66,6 +66,25 @@ Three more fire only when an example file is next to the real one:
 Example files are not judged for empty secrets (ENV001/ENV005): being empty is
 the point of them. ENV022 is what matters there.
 
+## In CI
+
+```yaml
+- uses: actions/checkout@v4
+- uses: xuange-hu/envlint@v1
+  with:
+    fail-on: error
+    output: envlint.sarif
+    upload-sarif: "true"
+```
+
+The action installs itself from its own checkout, so there is no package index to
+trust and the ref you pinned is the code that runs. `fail-on: none` first if the
+repository already has findings — then a baseline:
+
+```bash
+envlint scan . --write-baseline .envlint-baseline.json
+```
+
 ## Usage
 
 ```bash
