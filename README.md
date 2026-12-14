@@ -1,4 +1,5 @@
 # envlint
+[![ci](https://github.com/xuange-hu/envlint/actions/workflows/ci.yml/badge.svg)](https://github.com/xuange-hu/envlint/actions/workflows/ci.yml)
 
 `.env` files fail silently. A key is written twice and the first line is dead. A
 password is quoted one way and read another. `export` is added out of shell
