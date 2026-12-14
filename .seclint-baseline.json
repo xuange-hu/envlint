@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "accepted": [
+    {
+      "fingerprint": "45734c651ff08bd1",
+      "rule": "db-password-assignment",
+      "uri": "README.md",
+      "level": "warning",
+      "message": "Database password assignment (confidence=likely, entropy=2.81, masked=*******); bucket:docs"
+    },
+    {
+      "fingerprint": "709d696741893556",
+      "rule": "db-password-assignment",
+      "uri": "README_CN.md",
+      "level": "warning",
+      "message": "Database password assignment (confidence=likely, entropy=2.81, masked=*******); bucket:docs"
+    },
+    {
+      "fingerprint": "5eba57c2b3d2bba8",
+      "rule": "ENV001",
+      "uri": "tests/fixtures/.env",
+      "level": "error",
+      "message": "`DB_PASSWORD` holds a literal secret; a .env is a file on disk and in every backup"
+    },
+    {
+      "fingerprint": "882aec1b7e75fcd9",
+      "rule": "ENV002",
+      "uri": "tests/fixtures/.env",
+      "level": "warning",
+      "message": "`DB_PASSWORD` was already set on line 4; the last one wins and the first is dead weight"
+    },
+    {
+      "fingerprint": "fc647f8ae8d3dbfb",
+      "rule": "ENV003",
+      "uri": "tests/fixtures/.env",
+      "level": "warning",
+      "message": "`GREETING` is unquoted and contains a space; loaders that split on whitespace keep only `hello`"
+    },
+    {
+      "fingerprint": "da831ddaa0d1a0fb",
+      "rule": "ENV004",
+      "uri": "tests/fixtures/.env",
+      "level": "note",
+      "message": "`HASHY` has `#` inside an unquoted value; a strict loader treats it as the start of a comment and the value silently ends"
+    },
+    {
+      "fingerprint": "eabeb00f60601281",
+      "rule": "ENV005",
+      "uri": "tests/fixtures/.env",
+      "level": "warning",
+      "message": "`EMPTY_SECRET` is set to nothing; the app will usually fall back to a default or fail at boot"
+    },
+    {
+      "fingerprint": "d07058007eb4d269",
+      "rule": "ENV006",
+      "uri": "tests/fixtures/.env",
+      "level": "note",
+      "message": "`api_port` is not upper case; convention and most examples assume upper case, and a mixed set is how two spellings of one variable appear"
+    },
+    {
+      "fingerprint": "4fc714a5c585e286",
+      "rule": "ENV007",
+      "uri": "tests/fixtures/.env",
+      "level": "error",
+      "message": "`DATABASE_URL` embeds a password in a URL; every log line, stack trace and crash report that prints the DSN prints the password"
+    },
+    {
+      "fingerprint": "117bde8f34332a02",
+      "rule": "ENV008",
+      "uri": "tests/fixtures/.env",
+      "level": "note",
+      "message": "`COMPOSE_PROJECT_NAME` uses the `export` prefix; docker compose and most dotenv loaders keep it as part of the key, so the variable is never found"
+    },
+    {
+      "fingerprint": "42acff82940246fe",
+      "rule": "ENV009",
+      "uri": "tests/fixtures/.env",
+      "level": "note",
+      "message": "`TRAILING` ends with whitespace inside its value; it will not compare equal to the same secret pasted elsewhere"
+    },
+    {
+      "fingerprint": "5df595f2025efbe6",
+      "rule": "ENV010",
+      "uri": "tests/fixtures/.env",
+      "level": "note",
+      "message": "`NOTE` contains a literal `\\n` or `\\t`; without double quotes it stays two characters"
+    },
+    {
+      "fingerprint": "d000560ef21f0495",
+      "rule": "ENV011",
+      "uri": "tests/fixtures/.env",
+      "level": "error",
+      "message": "`UNCLOSED` has an unbalanced quote; the value runs to the end of the line and the closing quote ends up inside it"
+    },
+    {
+      "fingerprint": "8b9c64b398b90337",
+      "rule": "ENV012",
+      "uri": "tests/fixtures/.env",
+      "level": "note",
+      "message": "`WEIRD-KEY` is not a valid shell identifier; `export $(cat .env)` and `set -a; . .env` will both fail on it"
+    },
+    {
+      "fingerprint": "5846bb9ac4b7d26c",
+      "rule": "ENV020",
+      "uri": "tests/fixtures/.env",
+      "level": "note",
+      "message": "9 key(s) here are not in .env.example: `COMPOSE_PROJECT_NAME`, `EMPTY_SECRET`, `api_port` and 6 more; the next person to set up this project will not know they exist"
+    },
+    {
+      "fingerprint": "8184a8aa8e09430f",
+      "rule": "ENV021",
+      "uri": "tests/fixtures/.env",
+      "level": "warning",
+      "message": "`API_PORT` is documented in .env.example but missing here; the app will boot with a default or not at all"
+    },
+    {
+      "fingerprint": "ff424dbe2bc73703",
+      "rule": "ENV021",
+      "uri": "tests/fixtures/.env",
+      "level": "warning",
+      "message": "`SMTP_PASSWORD` is documented in .env.example but missing here; the app will boot with a default or not at all"
+    },
+    {
+      "fingerprint": "07b98a1a6188dc57",
+      "rule": "ENV022",
+      "uri": "tests/fixtures/.env",
+      "level": "error",
+      "message": ".env.example contains a real-looking value for `SMTP_PASSWORD`; example files are committed, so this is a leak with a friendly name"
+    },
+    {
+      "fingerprint": "346a854cce5675b1",
+      "rule": "db-password-assignment",
+      "uri": "tests/fixtures/.env",
+      "level": "note",
+      "message": "Database password assignment (confidence=likely, entropy=2.81, masked=*******); bucket:test"
+    },
+    {
+      "fingerprint": "1d148cf92bb7f203",
+      "rule": "db-password-assignment",
+      "uri": "tests/fixtures/.env",
+      "level": "note",
+      "message": "Database password assignment (confidence=likely, entropy=3.32, masked=hunt*********ed); bucket:test"
+    },
+    {
+      "fingerprint": "7ee292e0730e3f4c",
+      "rule": "postgres-uri",
+      "uri": "tests/fixtures/.env",
+      "level": "warning",
+      "message": "PostgreSQL URI with password (confidence=likely, entropy=2.25, masked=******); bucket:test"
+    },
+    {
+      "fingerprint": "d1a55ca47da40b33",
+      "rule": "db-password-assignment",
+      "uri": "tests/test_rules.py",
+      "level": "note",
+      "message": "Database password assignment (confidence=likely, entropy=2.95, masked=hunt***\\n); bucket:test"
+    }
+  ]
+}

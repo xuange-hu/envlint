@@ -38,6 +38,12 @@ tests/fixtures/.env
 uses whatever default the image was built with. It works on the machine where
 someone ran `source .env` and nowhere else. ENV008 catches it.
 
+## Dogfood
+
+CI runs the whole fleet over this repository — `seclint`, eight engines, gated
+against a committed baseline — so this file's own `.env` fixtures and test
+sources are the only known findings, and a new one fails the build.
+
 ## Rules
 
 | id | level | what it catches |
