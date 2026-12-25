@@ -1,6 +1,20 @@
 {
-  "version": 1,
+  "version": 2,
   "accepted": [
+    {
+      "fingerprint": "bf534873ba2a0f69",
+      "rule": "WF005",
+      "uri": ".github/workflows/action.yml",
+      "level": "note",
+      "message": "no permissions: block — the token inherits the repository default"
+    },
+    {
+      "fingerprint": "6133849b6cff0de4",
+      "rule": "WF005",
+      "uri": ".github/workflows/ci.yml",
+      "level": "note",
+      "message": "no permissions: block — the token inherits the repository default"
+    },
     {
       "fingerprint": "45734c651ff08bd1",
       "rule": "db-password-assignment",
