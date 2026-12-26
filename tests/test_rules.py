@@ -72,6 +72,32 @@ class Structure(unittest.TestCase):
         self.assertIn("ENV012", rules("WEIRD-KEY=1\n"))
 
 
+class Multiline(unittest.TestCase):
+    def test_quoted_value_spanning_lines_is_one_entry(self):
+        text = 'CERT="-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----"\nTAG=v1\n'
+        env = parse_text(text, Path("sample.env"))
+        self.assertEqual([item.key for item in env.entries], ["CERT", "TAG"])
+        self.assertEqual(env.entries[0].line, 1)
+        self.assertIn("MIIB", env.entries[0].value)
+        self.assertFalse(env.entries[0].unclosed_quote)
+        self.assertNotIn("ENV011", {item.rule for item in scan(env)})
+
+    def test_single_quoted_value_spanning_lines(self):
+        env = parse_text("NOTE='first\nsecond'\nTAG=v1\n", Path("sample.env"))
+        self.assertEqual([item.key for item in env.entries], ["NOTE", "TAG"])
+        self.assertEqual(env.entries[0].value, "first\nsecond")
+
+    def test_finding_points_at_the_line_where_the_value_starts(self):
+        text = 'DB_PASSWORD="hunter2\ncontinued"\nTAG=v1\n'
+        hits = [item for item in scan(parse_text(text, Path("sample.env"))) if item.rule == "ENV001"]
+        self.assertEqual([item.line for item in hits], [1])
+
+    def test_stray_unclosed_quote_does_not_swallow_the_rest_of_the_file(self):
+        env = parse_text('A="open\nTAG=v1\n', Path("sample.env"))
+        self.assertEqual([item.key for item in env.entries], ["A", "TAG"])
+        self.assertTrue(env.entries[0].unclosed_quote)
+
+
 class Fixture(unittest.TestCase):
     def test_expected_rules_fire(self):
         env = parse_text((FIXTURES / ".env").read_text(), FIXTURES / ".env")

@@ -73,6 +73,8 @@ def build_parser() -> argparse.ArgumentParser:
     scan_cmd.add_argument("--baseline", metavar="FILE", help="ignore findings recorded in this file")
     scan_cmd.add_argument("--write-baseline", metavar="FILE",
                           help="record everything found now, then report nothing as new")
+    scan_cmd.add_argument("--check-ignored", action="store_true",
+                          help="ask git whether each .env file is tracked (ENV030); skipped outside a repository")
 
     rules_cmd = sub.add_parser("rules", help="list every rule with its reasoning")
     rules_cmd.add_argument("--format", choices=("text", "json"), default="text")
@@ -109,7 +111,8 @@ def run_scan(args) -> int:
             return 2
         example = _example_for(path, args.example)
         example_env = load(example) if example is not None else None
-        findings = scan(env, args.only, example_env, is_example=_is_example(path))
+        findings = scan(env, args.only, example_env, is_example=_is_example(path),
+                        check_ignored=args.check_ignored)
         per_file[label] = findings
         pairs.extend((label, finding) for finding in findings)
 

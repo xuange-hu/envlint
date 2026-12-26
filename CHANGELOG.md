@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — 2026-12-26
+
+- Quoted values may span lines: the reader joins lines until the closing quote
+  and every finding still points at the line where the value starts. A stray
+  unclosed quote stays a one-line ENV011 instead of swallowing the rest of the
+  file. Closes #1.
+- `envlint scan --check-ignored` asks git whether each `.env` is tracked and
+  reports ENV030 (error). Silent outside a repository or without git. Closes #3.
+
 ## 0.2.0 — 2026-12-14
 
 - Composite GitHub Action: installs from its own checkout, `fail-on`, optional

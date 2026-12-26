@@ -10,7 +10,7 @@ with the wrong value and everyone assumes it works.
 
 ```text
 $ envlint scan .
-envlint 0.1.0 · 2 files · 17 findings
+envlint 0.3.0 · 2 files · 17 findings
 tests/fixtures/.env
    2  E  ENV007  `DATABASE_URL` embeds a password in a URL; every log line, stack trace
                   and crash report that prints the DSN prints the password
@@ -61,6 +61,16 @@ sources are the only known findings, and a new one fails the build.
 | ENV010 | note | literal `\n` / `\t` without double quotes |
 | ENV011 | error | unbalanced quote |
 | ENV012 | note | key that is not a valid shell identifier |
+| ENV030 | error | `.env` is tracked by git — opt-in with `--check-ignored` |
+
+Quoted values may span lines (a pasted certificate is the usual reason): the reader
+joins the lines until the closing quote, and every finding still points at the line
+where the value starts. A stray unclosed quote stays a one-line ENV011 instead of
+swallowing the rest of the file.
+
+`--check-ignored` asks git whether each `.env` is in the index (`git ls-files`), so a
+committed `.env` is reported as ENV030. Outside a git repository, or without git
+installed, the check stays silent.
 
 Three more fire only when an example file is next to the real one:
 
@@ -99,6 +109,7 @@ pip install "git+https://github.com/xuange-hu/envlint@v1"
 envlint scan .                    # text
 envlint scan . --format sarif     # code scanning input
 envlint scan . --fail-on warning  # CI gate
+envlint scan . --check-ignored    # also report a .env that git tracks (ENV030)
 envlint rules                     # every rule with its reasoning
 ```
 

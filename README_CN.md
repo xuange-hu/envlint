@@ -22,7 +22,11 @@ ENV008 抓的就是这个。
 12 条针对文件本身：密钥字面量（ENV001）、重复键（ENV002）、未加引号含空格（ENV003）、
 未加引号的值里有 `#`（ENV004）、密钥为空（ENV005）、小写键（ENV006）、URL 内嵌口令（ENV007）、
 `export` 前缀（ENV008）、值尾部空白（ENV009）、字面 `\n`（ENV010）、引号不闭合（ENV011）、
-键不是合法 shell 标识符（ENV012）。
+键不是合法 shell 标识符（ENV012）。另有 1 条需显式开启：`--check-ignored` 时询问 git，
+`.env` 已被提交进索引就报 ENV030（不在仓库里或没装 git 时保持静默）。
+
+引号里的值可以跨行（常见于粘贴证书）：读取器会一直拼到闭合引号为止，所有发现仍指向值开始的那一行。
+孤立的未闭合引号只报一行 ENV011，不会吞掉文件后面的内容。
 
 旁边存在 example 文件时再加 3 条：本文件有而示例没有的键（ENV020，整份文件只报一条）、
 示例里有而本文件缺的键（ENV021）、示例文件里带着真值（ENV022）。
@@ -36,6 +40,7 @@ pip install "git+https://github.com/xuange-hu/envlint@v1"
 envlint scan .                    # 文本
 envlint scan . --format sarif     # 喂给 code scanning
 envlint scan . --fail-on warning  # CI 闸门
+envlint scan . --check-ignored    # 额外检查 .env 是否已被 git 跟踪（ENV030）
 envlint rules                     # 列出每条规则和理由
 ```
 

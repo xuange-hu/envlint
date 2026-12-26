@@ -78,8 +78,40 @@ class Cli(unittest.TestCase):
     def test_rules_listing(self):
         result = run("rules", "--format", "json")
         rules = json.loads(result.stdout)
-        self.assertEqual(len(rules), 12)
-        self.assertEqual({item["id"] for item in rules} & {"ENV001", "ENV011"}, {"ENV001", "ENV011"})
+        self.assertEqual(len(rules), 13)
+        self.assertEqual({item["id"] for item in rules} & {"ENV001", "ENV011", "ENV030"}, {"ENV001", "ENV011", "ENV030"})
+
+    def test_check_ignored_reports_tracked_env_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            env_file = repo / ".env"
+            env_file.write_text("TAG=v1\n", encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)
+            subprocess.run(["git", "add", ".env"], cwd=tmp, check=True)
+            result = run("scan", str(env_file), "--check-ignored", "--format", "json", "--fail-on", "none", cwd=repo)
+            payload = json.loads(result.stdout)
+            self.assertIn("ENV030", {item["ruleId"] for item in payload["findings"]})
+            plain = run("scan", str(env_file), "--format", "json", "--fail-on", "none", cwd=repo)
+            self.assertNotIn("ENV030", {item["ruleId"] for item in json.loads(plain.stdout)["findings"]})
+
+    def test_check_ignored_is_silent_outside_a_repository(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / ".env"
+            env_file.write_text("TAG=v1\n", encoding="utf-8")
+            result = run("scan", str(env_file), "--check-ignored", "--format", "json", "--fail-on", "none", cwd=tmp)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["findings"], [])
+
+    def test_check_ignored_accepts_an_ignored_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            env_file = repo / ".env"
+            env_file.write_text("TAG=v1\n", encoding="utf-8")
+            (repo / ".gitignore").write_text(".env\n", encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)
+            result = run("scan", str(env_file), "--check-ignored", "--format", "json", "--fail-on", "none", cwd=repo)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("ENV030", {item["ruleId"] for item in json.loads(result.stdout)["findings"]})
 
 
 if __name__ == "__main__":

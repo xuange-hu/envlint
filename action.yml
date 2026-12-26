@@ -27,6 +27,10 @@ inputs:
     description: Example file to compare against; blank auto-detects .env.example
     required: false
     default: ""
+  check-ignored:
+    description: Ask git whether each .env is tracked (ENV030); needs the checkout
+    required: false
+    default: "false"
   upload-sarif:
     description: Upload the SARIF report to code scanning (needs security-events write)
     required: false
@@ -67,6 +71,9 @@ runs:
         fi
         if [ -n "${{ inputs.example }}" ]; then
           args+=(--example "${{ inputs.example }}")
+        fi
+        if [ "${{ inputs.check-ignored }}" = "true" ]; then
+          args+=(--check-ignored)
         fi
         envlint "${args[@]}"
         code=$?
